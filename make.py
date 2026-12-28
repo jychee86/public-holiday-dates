@@ -1,13 +1,12 @@
 # Makes holidays.json from the open-source "holidays" library (MIT), with our own corrections and names.
 import sys,re,json,datetime
 import holidays
-from holidays.constants import PUBLIC,OPTIONAL
+from holidays.constants import PUBLIC,OPTIONAL,GOVERNMENT
 OUT=sys.argv[1];TODAY=sys.argv[2] if len(sys.argv)>2 else datetime.date.today().isoformat()
 YEARS=range(2026,int(TODAY[:4])+11)
 # The last year for which Malaysia's official list is in the library. Later years are early estimates.
 OK=2027
 while OK+1 in YEARS and not any('Eid al-Fitr' in v and 'estimated' in v for v in holidays.country_holidays('MY',subdiv='KUL',years=OK+1,language='en_US').values()):OK+=1
-MY='JHR KDH KTN KUL LBN MLK NSN PHG PJY PLS PNG PRK SBH SGR SWK TRG'.split();AU='ACT NSW NT QLD SA TAS VIC WA'.split()
 N={ # library name: English, Chinese
 "New Year's Day":("New Year’s Day","元旦"),"Good Friday":("Good Friday","耶稣受难日"),"Christmas Day":("Christmas Day","圣诞节"),"Christmas Eve":("Christmas Eve","平安夜"),"Boxing Day":("Boxing Day","节礼日"),"Labor Day":("Labour Day","劳动节"),"Labour Day":("Labour Day","劳动节"),"National Day":("National Day","国庆日"),
 "Easter Monday":("Easter Monday","复活节星期一"),"Easter Saturday":("Easter Saturday","复活节星期六"),"Easter Sunday":("Easter Sunday","复活节")}
@@ -25,9 +24,39 @@ P={'MY':{"Thaipusam":("Thaipusam","大宝森节"),"Federal Territory Day":("Fede
 'TW':{"Founding Day of the Republic of China":("Founding Day / New Year’s Day","开国纪念日（元旦）"),"Chinese New Year's Eve":("Lunar New Year’s Eve","农历除夕"),"Chinese New Year":("Lunar New Year","春节"),"Peace Memorial Day":("Peace Memorial Day","和平纪念日"),"Children's Day":("Children’s Day","儿童节"),"Tomb-Sweeping Day":("Tomb-Sweeping Day","清明节"),"Dragon Boat Festival":("Dragon Boat Festival","端午节"),"Mid-Autumn Festival":("Mid-Autumn Festival","中秋节"),"Confucius' Birthday":("Teachers’ Day","教师节"),"Taiwan Restoration and Guningtou Victory Memorial Day":("Taiwan Restoration Day","台湾光复节"),"Constitution Day":("Constitution Day","行宪纪念日")},
 'CN':{"Chinese New Year's Eve":("Lunar New Year’s Eve","农历除夕"),"Chinese New Year (Spring Festival)":("Spring Festival","春节"),"Tomb-Sweeping Day":("Qingming Festival","清明节"),"Dragon Boat Festival":("Dragon Boat Festival","端午节"),"Mid-Autumn Festival":("Mid-Autumn Festival","中秋节"),"National Day":("National Day","国庆节")},
 'AU':{"Australia Day":("Australia Day","澳大利亚日"),"ANZAC Day":("Anzac Day","澳新军团日"),"King's Birthday":("King’s Birthday","英王诞辰"),"Canberra Day":("Canberra Day","堪培拉日"),"Reconciliation Day":("Reconciliation Day","和解日"),"May Day":("May Day","五一节"),"Picnic Day":("Picnic Day","野餐日"),"Adelaide Cup Day":("Adelaide Cup Day","阿德莱德杯赛马日"),"Proclamation Day":("Proclamation Day","宣言日"),"Eight Hours Day":("Eight Hours Day","八小时工作日"),"Friday before the AFL Grand Final":("Friday before the AFL Grand Final","澳式足球总决赛前的星期五"),"Melbourne Cup Day":("Melbourne Cup Day","墨尔本杯赛马日"),"Western Australia Day":("Western Australia Day","西澳日")}}
+P.update({
+'MO':{"Chinese New Year's Day":("Lunar New Year’s Day","农历正月初一"),"The second day of Chinese New Year":("Second day of Lunar New Year","农历正月初二"),"The third day of Chinese New Year":("Third day of Lunar New Year","农历正月初三"),"The Day before Easter":("Day before Easter","复活节前日"),"Tomb-Sweeping Day":("Cheng Ming Festival","清明节"),"The Buddha's Birthday":("Feast of Buddha","佛诞节"),"Dragon Boat Festival":("Tung Ng Festival","端午节"),"The Day following Mid-Autumn Festival":("Day after Mid-Autumn Festival","中秋节翌日"),"National Day of the People's Republic of China":("National Day","国庆日"),"The day following National Day of the People's Republic of China":("Day after National Day","国庆日翌日"),"Double Ninth Festival":("Chung Yeung Festival","重阳节"),"All Souls' Day":("All Souls’ Day","追思节"),"Immaculate Conception":("Feast of Immaculate Conception","圣母无原罪瞻礼"),"Macao S.A.R. Establishment Day":("Macao SAR Establishment Day","澳门特别行政区成立纪念日"),"Winter Solstice":("Winter Solstice","冬至")},
+'JP':{"Coming of Age Day":("Coming of Age Day","成人节"),"Foundation Day":("National Foundation Day","建国纪念日"),"Emperor's Birthday":("Emperor’s Birthday","天皇诞辰"),"Vernal Equinox Day":("Vernal Equinox Day","春分日"),"Showa Day":("Showa Day","昭和日"),"Constitution Day":("Constitution Memorial Day","宪法纪念日"),"Greenery Day":("Greenery Day","绿之日"),"Children's Day":("Children’s Day","儿童节"),"Marine Day":("Marine Day","海之日"),"Mountain Day":("Mountain Day","山之日"),"Respect for the Aged Day":("Respect for the Aged Day","敬老日"),"Autumnal Equinox Day":("Autumnal Equinox Day","秋分日"),"Sports Day":("Sports Day","体育日"),"Culture Day":("Culture Day","文化日"),"Labor Thanksgiving Day":("Labour Thanksgiving Day","勤劳感谢日"),"Substitute Holiday":("Substitute holiday","补休日"),"National Holiday":("National holiday","国民休息日")},
+'KR':{"The day preceding Korean New Year":("Day before Seollal","春节前一天"),"Korean New Year":("Seollal (Korean New Year)","春节"),"The second day of Korean New Year":("Day after Seollal","春节翌日"),"Independence Movement Day":("Independence Movement Day","三一节"),"Children's Day":("Children’s Day","儿童节"),"Buddha's Birthday":("Buddha’s Birthday","佛诞日"),"Memorial Day":("Memorial Day","显忠日"),"Constitution Day":("Constitution Day","制宪节"),"Liberation Day":("Liberation Day","光复节"),"The day preceding Chuseok":("Day before Chuseok","中秋节前一天"),"Chuseok":("Chuseok","中秋节"),"The second day of Chuseok":("Day after Chuseok","中秋节翌日"),"National Foundation Day":("National Foundation Day","开天节"),"Hangul Day":("Hangul Day","韩文日"),"Local Election Day":("Local Election Day","地方选举日"),"National Assembly Election Day":("National Assembly Election Day","国会选举日"),"Presidential Election Day":("Presidential Election Day","总统选举日")},
+'TH':{"National Children's Day":None,"National Mother's Day":None,"National Father's Day":None,"National Day":None,"Makha Bucha":("Makha Bucha Day","万佛节"),"Chakri Memorial Day":("Chakri Memorial Day","却克里王朝纪念日"),"Songkran Festival":("Songkran Festival","宋干节（泼水节）"),"National Labor Day":("Labour Day","劳动节"),"Coronation Day":("Coronation Day","加冕纪念日"),"Visakha Bucha":("Visakha Bucha Day","卫塞节"),"HM Queen Suthida's Birthday":("Queen Suthida’s Birthday","素提达王后诞辰"),"Asarnha Bucha":("Asarnha Bucha Day","三宝节"),"Buddhist Lent Day":("Buddhist Lent Day","守夏节"),"HM King Maha Vajiralongkorn's Birthday":("King’s Birthday","国王诞辰"),"HM Queen Sirikit The Queen Mother's Birthday":("Queen Mother’s Birthday / Mother’s Day","王太后诞辰（母亲节）"),"HM Queen Sirikit The Queen Mother's Birthday Anniversary":("Queen Sirikit’s Birthday / Mother’s Day","诗丽吉王太后诞辰纪念日（母亲节）"),"HM King Bhumibol Adulyadej Memorial Day":("King Bhumibol Memorial Day","普密蓬国王纪念日"),"HM King Chulalongkorn Memorial Day":("Chulalongkorn Day","朱拉隆功大帝纪念日"),"HM King Bhumibol Adulyadej the Great's Birthday":("King Bhumibol’s Birthday / Father’s Day","普密蓬国王诞辰（国庆日、父亲节）"),"Constitution Day":("Constitution Day","宪法日"),"New Year's Eve":("New Year’s Eve","除夕（12月31日）"),"Bridge Public Holiday":("Special holiday","特别假日"),"HM Queen Sirikit The Queen Mother's Royal Cremation Ceremony":("Queen Sirikit’s Royal Cremation Ceremony","诗丽吉王太后火化仪式")},
+'VN':{"29 of Lunar New Year":("Tet holiday (before New Year’s Eve)","春节假期（除夕前一天）"),"Lunar New Year's Eve":("Tet, Lunar New Year’s Eve","农历除夕"),"Lunar New Year":("Tet, Lunar New Year","农历新年"),"Second Day of Lunar New Year":("Tet, second day","农历新年（初二）"),"Third Day of Lunar New Year":("Tet, third day","农历新年（初三）"),"Fourth Day of Lunar New Year":("Tet, fourth day","农历新年（初四）"),"Fifth Day of Lunar New Year":("Tet, fifth day","农历新年（初五）"),"Hung Kings' Commemoration Day":("Hung Kings’ Commemoration Day","雄王节"),"Liberation Day/Reunification Day":("Reunification Day","统一日"),"International Labor Day":("Labour Day","劳动节"),"National Day":("National Day","国庆日"),"Vietnam Cultural Day":("Vietnam Culture Day","越南文化日")},
+'ID':{"Isra' and Mi'raj":("Isra Mikraj","登霄节"),"Lunar New Year":("Chinese New Year","农历新年"),"Day of Silence":("Nyepi, Day of Silence","静居日"),"Eid al-Fitr":("Idul Fitri","开斋节"),"Eid al-Fitr Second Day":("Idul Fitri, second day","开斋节（次日）"),"Easter Sunday":("Easter Sunday","复活节"),"International Labor Day":("Labour Day","劳动节"),"Ascension Day":("Ascension Day","耶稣升天节"),"Eid al-Adha":("Idul Adha","宰牲节"),"Vesak Day":("Waisak Day","卫塞节"),"Pancasila Day":("Pancasila Day","建国五项原则日"),"Islamic New Year":("Islamic New Year","伊斯兰新年"),"Prophet's Birthday":("Prophet Muhammad’s Birthday","先知穆罕默德诞辰"),"Independence Day":("Independence Day","独立日"),**{k+" Joint Holiday":("Collective leave, "+a,"集体休假（"+b+"）") for k,a,b in [("Lunar New Year","Chinese New Year","农历新年"),("Day of Silence","Nyepi","静居日"),("Eid al-Fitr","Idul Fitri","开斋节"),("Ascension","Ascension Day","耶稣升天节"),("Eid al-Adha","Idul Adha","宰牲节"),("Christmas","Christmas","圣诞节"),("Good Friday","Good Friday","耶稣受难日"),("Vesak","Waisak","卫塞节")]}},
+'PH':{"Chinese New Year":("Chinese New Year","农历新年"),"Maundy Thursday":("Maundy Thursday","濯足节"),"Black Saturday":("Black Saturday","圣周六"),"Day of Valor":("Araw ng Kagitingan, Day of Valor","勇士日"),"Independence Day":("Independence Day","独立日"),"Ninoy Aquino Day":("Ninoy Aquino Day","尼诺·阿基诺日"),"National Heroes Day":("National Heroes Day","国家英雄日"),"All Saints' Day":("All Saints’ Day","诸圣节"),"All Souls' Day":("All Souls’ Day","追思亡者节"),"Bonifacio Day":("Bonifacio Day","博尼法西奥日"),"Immaculate Conception":("Feast of the Immaculate Conception","圣母无原罪节"),"Rizal Day":("Rizal Day","黎刹日"),"New Year's Eve":("Last day of the year","除夕（12月31日）"),"Eid al-Fitr":("Eid’l Fitr","开斋节"),"Eid al-Adha":("Eid’l Adha","宰牲节")},
+'BN':{"Lunar New Year":("Chinese New Year","农历新年"),"National Day":("National Day","国庆日"),"Armed Forces Day":("Royal Brunei Armed Forces Day","文莱皇家武装部队日"),"Sultan Hassanal Bolkiah's Birthday":("Sultan’s Birthday","苏丹华诞"),"Islamic New Year":("Islamic New Year","回历新年"),"Prophet's Birthday":("Prophet Muhammad’s Birthday","先知穆罕默德诞辰"),"Isra' and Mi'raj":("Israk Mikraj","登霄节"),"First Day of Ramadan":("First day of Ramadan","斋戒月首日"),"Anniversary of the revelation of the Quran":("Nuzul Al-Quran","可兰经降世日"),"Eid al-Fitr":("Hari Raya Aidilfitri","开斋节"),"Eid al-Adha":("Hari Raya Aidiladha","哈芝节")},
+'IN':{"Dr. B. R. Ambedkar's Birthday":None,"Maha Shivaratri":None,"Republic Day":("Republic Day","共和国日"),"Independence Day":("Independence Day","独立日"),"Mahatma Gandhi's Birthday":("Mahatma Gandhi’s Birthday","圣雄甘地诞辰"),"Christmas":("Christmas Day","圣诞节"),"Holi":("Holi","洒红节"),"Ram Navami":("Ram Navami","罗摩诞辰节"),"Mahavira's Birthday":("Mahavir Jayanti","大雄诞辰"),"Buddha Purnima":("Buddha Purnima","佛诞日"),"Janmashtami (Vaishnava)":("Janmashtami","克利须那诞辰"),"Dussehra":("Dussehra","十胜节"),"Diwali":("Diwali","排灯节"),"Guru Nanak's Birthday":("Guru Nanak’s Birthday","古鲁那纳克诞辰"),"Ashura":("Muharram (Ashura)","阿舒拉节"),"Prophet's Birthday":("Milad-un-Nabi, Prophet Muhammad’s Birthday","先知穆罕默德诞辰"),"Eid al-Fitr":("Id-ul-Fitr","开斋节"),"Eid al-Adha":("Id-ul-Zuha (Bakrid)","宰牲节")},
+'US':{"Martin Luther King Jr. Day":("Martin Luther King Jr. Day","马丁·路德·金纪念日"),"Washington's Birthday":("Washington’s Birthday (Presidents’ Day)","华盛顿诞辰（总统日）"),"Memorial Day":("Memorial Day","阵亡将士纪念日"),"Juneteenth National Independence Day":("Juneteenth","六月节"),"Independence Day":("Independence Day","独立日"),"Labor Day":("Labor Day","劳动节"),"Columbus Day":("Columbus Day","哥伦布日"),"Veterans Day":("Veterans Day","退伍军人节"),"Thanksgiving Day":("Thanksgiving Day","感恩节")},
+'GB':{"May Day":("Early May bank holiday","五月初银行假日"),"Spring Bank Holiday":("Spring bank holiday","春季银行假日"),"Late Summer Bank Holiday":("Summer bank holiday","夏季银行假日"),"Summer Bank Holiday":("Summer bank holiday","夏季银行假日"),"Saint Patrick's Day":("St Patrick’s Day","圣帕特里克节"),"Battle of the Boyne":("Battle of the Boyne (Orangemen’s Day)","博因河战役纪念日"),"New Year Holiday":("2 January holiday","1月2日假期"),"Saint Andrew's Day":("St Andrew’s Day","圣安德鲁日"),"Scotland's participation in the FIFA World Cup final":("World Cup bank holiday","世界杯银行假日")},
+'CA':{"Canada Day":("Canada Day","加拿大日"),"Family Day":("Family Day","家庭日"),"Victoria Day":("Victoria Day","维多利亚日"),"Thanksgiving Day":("Thanksgiving","感恩节"),"Remembrance Day":("Remembrance Day","国殇纪念日"),"British Columbia Day":("B.C. Day","卑诗省日"),"National Day for Truth and Reconciliation":("National Day for Truth and Reconciliation","全国真相与和解日"),"Louis Riel Day":("Louis Riel Day","路易·瑞尔日"),"New Brunswick Day":("New Brunswick Day","新不伦瑞克日"),"Memorial Day":("Memorial Day","阵亡将士纪念日"),"Heritage Day":("Heritage Day","传统日"),"National Aboriginal Day":("National Indigenous Peoples Day","全国原住民日"),"Civic Holiday":("Civic Holiday","公民日"),"Nunavut Day":("Nunavut Day","努纳武特日"),"Islander Day":("Islander Day","岛民日"),"National Patriots' Day":("National Patriots’ Day","爱国者日"),"Saint John the Baptist Day":("Saint-Jean-Baptiste Day","圣让巴蒂斯特日"),"Saskatchewan Day":("Saskatchewan Day","萨斯喀彻温日"),"Discovery Day":("Discovery Day","发现日")},
+'NZ':{"Day after New Year's Day":("Day after New Year’s Day","元旦翌日"),"Waitangi Day":("Waitangi Day","怀唐伊日"),"ANZAC Day":("Anzac Day","澳新军团日"),"King's Birthday":("King’s Birthday","英王诞辰"),"Matariki":("Matariki","毛利新年"),"Labor Day":("Labour Day","劳动节")}})
+# Places in the order shown to people: code, English, Chinese, states, and a short note in both languages.
+PLACES=[
+['MY','Malaysia','马来西亚',[['JHR','Johor','柔佛'],['KDH','Kedah','吉打'],['KTN','Kelantan','吉兰丹'],['KUL','Kuala Lumpur','吉隆坡'],['LBN','Labuan','纳闽'],['MLK','Melaka','马六甲'],['NSN','Negeri Sembilan','森美兰'],['PHG','Pahang','彭亨'],['PNG','Penang','槟城'],['PRK','Perak','霹雳'],['PLS','Perlis','玻璃市'],['PJY','Putrajaya','布城'],['SBH','Sabah','沙巴'],['SWK','Sarawak','砂拉越'],['SGR','Selangor','雪兰莪'],['TRG','Terengganu','登嘉楼']]],
+['SG','Singapore','新加坡'],
+['AU','Australia','澳大利亚',[['ACT','Australian Capital Territory','首都领地'],['NSW','New South Wales','新南威尔士州'],['NT','Northern Territory','北领地'],['QLD','Queensland','昆士兰州'],['SA','South Australia','南澳州'],['TAS','Tasmania','塔斯马尼亚州'],['VIC','Victoria','维多利亚州'],['WA','Western Australia','西澳州']]],
+['BN','Brunei','文莱',[],'Islamic holidays follow the moon and may change.','伊斯兰节日依月相而定，日期可能调整。'],
+['CA','Canada','加拿大',[['AB','Alberta','阿尔伯塔省'],['BC','British Columbia','不列颠哥伦比亚省'],['MB','Manitoba','曼尼托巴省'],['NB','New Brunswick','新不伦瑞克省'],['NL','Newfoundland and Labrador','纽芬兰与拉布拉多省'],['NT','Northwest Territories','西北地区'],['NS','Nova Scotia','新斯科舍省'],['NU','Nunavut','努纳武特地区'],['ON','Ontario','安大略省'],['PE','Prince Edward Island','爱德华王子岛省'],['QC','Quebec','魁北克省'],['SK','Saskatchewan','萨斯喀彻温省'],['YT','Yukon','育空地区']],'Replacement days depend on your province and employer.','补假安排因省份和雇主而异。'],
+['CN','China','中国'],['HK','Hong Kong','香港'],
+['IN','India','印度',[],'Central government list for Delhi. States have their own holidays.','采用德里的中央政府假期表，各邦另有假期。'],
+['ID','Indonesia','印度尼西亚'],['JP','Japan','日本'],['MO','Macau','澳门'],
+['NZ','New Zealand','新西兰',[],'National holidays only. Your region also has its own anniversary day.','仅含全国假期，各地区另有周年纪念日。'],
+['PH','Philippines','菲律宾'],['KR','South Korea','韩国'],['TW','Taiwan','台湾'],
+['TH','Thailand','泰国',[],'Some days apply only to banks, companies or government offices.','部分假日只适用于银行、企业或政府机构。'],
+['GB','United Kingdom','英国',[['ENG','England','英格兰'],['NIR','Northern Ireland','北爱尔兰'],['SCT','Scotland','苏格兰'],['WLS','Wales','威尔士']]],
+['US','United States','美国',[],'Federal holidays only. States may have others.','仅含联邦假日，各州可能另有假日。'],
+['VN','Vietnam','越南']]
 # The library is a month out for Deepavali in 2028 and 2036. These follow published almanacs for the southern date.
 DEEP={2028:(10,17),2029:(11,5),2030:(10,26),2031:(11,13),2032:(11,2),2033:(10,22),2034:(11,9),2035:(10,30),2036:(10,18)}
-MOON=('Deepavali','Hari Raya','Ramadan','Muharram','Prophet','Israk','Nuzul','Arafah','Thaipusam','Wesak','Vesak')
+MOON=('Tet','Hung Kings','Id-ul','Idul','Isra','Eid’l','Hari Raya','Islamic New Year','First day of Ramadan','Milad','Waisak','Nyepi','Collective','Chinese New Year','Makha','Visakha','Asarnha','Buddhist Lent','Holi','Ram Nav','Mahavir','Buddha Pur','Janmash','Dussehra','Diwali','Guru','Deepavali','Hari Raya','Ramadan','Muharram','Prophet','Israk','Nuzul','Arafah','Thaipusam','Wesak','Vesak')
 names=[];seen={};unknown=set()
 def idx(en,zh):
     k=(en,zh)
@@ -40,19 +69,24 @@ def ours(c,y,src):
     return y>OK or not lib or abs((lib[0]-datetime.date(y,*DEEP[y])).days)>5
 def region(c,sub,y):
     kw={'subdiv':sub} if sub else {}
-    if c=='HK':kw['categories']=(OPTIONAL,) # this is Hong Kong's general holiday list
+    if c in('HK','MO'):kw['categories']=(OPTIONAL,) # this is the general holiday list there
+    if c=='ID':kw['categories']=(PUBLIC,GOVERNMENT) # adds the collective leave days
     rows={}
     src=dict(sorted(holidays.country_holidays(c,years=y,language='en_US',**kw).items()))
     last=None
     for d,v in src.items():
         if d.year!=y:continue
         for raw in v.split('; '):
-            est='estimated' in raw;rep='observed' in raw
-            base=re.sub(r' \((observed|estimated|observed, estimated)\)','',raw)
+            est='estimated' in raw;rep='observed' in raw or 'in lieu' in raw or raw.startswith('Alternative holiday for ')
+            base=re.sub(r' \((observed|estimated|observed, estimated|in lieu)\)','',raw).replace('Alternative holiday for ','')
             if base.startswith('Day off'):
                 near=min((x for x in src if not src[x].startswith('Day off')),key=lambda x:abs((x-d).days))
                 base=re.sub(r' \((observed|estimated|observed, estimated)\)','',src[near].split('; ')[0]);rep=False
             if c=='CN':rep=False
+            if base in P[c] and P[c][base] is None:continue # not a day off, or not on the official list
+            if c=='CA' and sub=='NS' and base=='Remembrance Day':continue # not on the province's paid holiday list
+            if c=='CA' and rep and (sub=='AB' or (sub=='SK' and d-datetime.timedelta(2) in src and base in src[d-datetime.timedelta(2)])):continue # these do not move a Saturday holiday, and Alberta moves none
+            if c=='TH' and rep and base=='Asarnha Bucha' and d.weekday()==1:d=d-datetime.timedelta(1) # Monday, as in the Bank of Thailand list
             pair=P[c].get(base) or N.get(base)
             if not pair:unknown.add(c+': '+base);pair=(base,base) # still shown, in English, until a Chinese name is added
             en,zh=pair
@@ -60,7 +94,7 @@ def region(c,sub,y):
             if c=='TW' and base=="Chinese New Year's Eve" and src.get(d+datetime.timedelta(1),'').startswith("Chinese New Year's Eve"):en,zh='Day before Lunar New Year’s Eve','小年夜'
             if c=='AU' and sub=='TAS' and en=='Easter Sunday':continue
             moon=en.startswith(MOON) or any(m in en for m in MOON)
-            maybe=est or 'AFL' in en or (y>OK and moon) or (c=='MY' and y<=OK and en.startswith(('Deepavali','Hari Raya','Awal Ramadan'))) or (c=='MY' and rep)
+            maybe=est or 'AFL' in en or (y>OK and moon and c not in('HK','MO','TW','CN','KR')) or (c=='CA' and rep) or (c=='BN' and moon and en!='Chinese New Year') or (c in('IN','ID','PH') and y<=OK and en.startswith(('Id','Eid','Milad','Muharram'))) or (c=='MY' and y<=OK and en.startswith(('Deepavali','Hari Raya','Awal Ramadan'))) or (c=='MY' and rep)
             rows.setdefault(d,[]).append((idx(en,zh),rep,maybe))
     if c in('MY','SG') and ours(c,y,src) and sub!='SWK':
         d=datetime.date(y,*DEEP[y]);rows.setdefault(d,[]).append((idx('Deepavali','屠妖节'),False,True))
@@ -75,9 +109,15 @@ def region(c,sub,y):
             done.add((i,r));out.append(d.strftime('%m%d')+'.'+str(i)+('r' if r else '')+('~' if m else ''))
     return ','.join(out)
 p={}
-for c,subs in (('MY',MY),('SG',['']),('HK',['']),('TW',['']),('CN',['']),('AU',AU)):
-    for s in subs:p[c+('-'+s if s else '')]={str(y):region(c,s,y) for y in YEARS}
-data={'v':TODAY,'ok':OK,'from':YEARS[0],'to':YEARS[-1],'n':names,'p':p}
+for c,_,_,*more in PLACES:
+    for s in ([x[0] for x in more[0]] if more and more[0] else ['']):p[c+('-'+s if s else '')]={str(y):region(c,s,y) for y in YEARS}
+# A far year that lacks several of a place's usual holidays is left empty, so nobody sees half a list.
+def used(k,y):return {re.sub(r'\D.*','',x.split('.')[1]) for x in p[k][str(y)].split(',') if x}
+for k in p:
+    usual=set.intersection(*[used(k,y) for y in YEARS[1:6]])
+    for y in YEARS[5:]:
+        if len(usual-used(k,y))>2:p[k][str(y)]='';print('left empty',k,y)
+data={'v':TODAY,'ok':OK,'from':YEARS[0],'to':YEARS[-1],'c':PLACES,'n':names,'p':p}
 if unknown:data['unknown']=sorted(unknown)
 open(OUT,'w',encoding='utf-8').write(json.dumps(data,ensure_ascii=False,separators=(',',':')))
 print(len(json.dumps(data,ensure_ascii=False)),'chars',len(names),'names',holidays.__version__)
