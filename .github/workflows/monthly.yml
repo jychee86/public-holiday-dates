@@ -1,0 +1,26 @@
+name: Refresh holiday dates
+on:
+  schedule:
+    - cron: '17 3 1 * *' # 11:17 am in Malaysia on the 1st of each month
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: refresh
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install --upgrade holidays
+      - run: python make.py new.json
+      - run: python -m json.tool new.json > /dev/null && mv new.json holidays.json
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add holidays.json
+          git diff --cached --quiet || git commit -m 'Monthly refresh'
+          git push
